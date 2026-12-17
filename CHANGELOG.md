@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added a hexagonal orders agent: DDD domain model with invariants and sealed domain events, the `PlaceOrder`, `CancelOrder`, `GetOrder` and `ListOrders` use cases, an `OrderAgent` with 4 tools gated by `ConfirmationPort`, in-memory persistence, ArchUnit layer rules and 12 recorded tool-choice evals.
 - Initial project structure from the factory utility template.

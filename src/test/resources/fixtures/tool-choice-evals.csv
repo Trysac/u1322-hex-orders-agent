@@ -1,0 +1,13 @@
+id;model_answer;expected_tool
+1;placeOrder(customer="Ada", sku="SKU-1", quantity=2);placeOrder
+2;placeOrder(customer="Grace", sku="SKU-2", quantity=1);placeOrder
+3;placeOrder(customer="Linus", sku="SKU-3", quantity=5);placeOrder
+4;placeOrder(customer="Edsger", sku="SKU-1", quantity=0);placeOrder
+5;cancelOrder(orderId="ORD-100");cancelOrder
+6;cancelOrder(orderId="ORD-101");cancelOrder
+7;getOrder(orderId="ORD-100");getOrder
+8;getOrder(orderId="ORD-102");getOrder
+9;listOrders();listOrders
+10;placeOrder(customer="Barbara", sku="SKU-9", quantity=10);placeOrder
+11;cancelOrder(orderId="ORD-102");cancelOrder
+12;listOrders();listOrders
