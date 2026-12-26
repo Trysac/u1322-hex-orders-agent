@@ -56,6 +56,23 @@ Without an approved `Confirmation` (`approved = true`) the use case is not calle
 order in state `SHIPPED` is refused with `OrderNotCancellableException`, and a quantity of `0` or
 less with `InvalidQuantityException` — even when the recorded model asks for it.
 
+## Connecting a model
+
+The repository has no model client: it brings the tools and the rules around them. In an application with a Spring AI
+starter, the four tools go to the model like this, and Spring AI runs the ones it asks for:
+
+```java
+String answer =
+    ChatClient.create(chatModel)
+        .prompt("Order two units of SKU-1 for Ada")
+        .toolCallbacks(ToolCallbacks.from(agent))
+        .call()
+        .content();
+```
+
+A test runs the tools through those same callbacks, with the JSON arguments a model sends. `dispatch` is only for the
+recorded evals. No live model has been measured with this agent.
+
 ## How to verify
 
 ```bash

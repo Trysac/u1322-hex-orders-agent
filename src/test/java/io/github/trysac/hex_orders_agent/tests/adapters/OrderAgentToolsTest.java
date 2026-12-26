@@ -27,8 +27,14 @@ import io.github.trysac.hex_orders_agent.domain.model.OrderId;
 import io.github.trysac.hex_orders_agent.domain.model.OrderLine;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.support.ToolCallbacks;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.annotation.Tool;
 
 /** Tests of the AI adapter: tools, confirmation gating and dispatch. */
@@ -225,5 +231,32 @@ class OrderAgentToolsTest {
     assertThrows(
         NullPointerException.class,
         () -> new OrderAgent(placeOrder, cancelOrder, getOrder, listOrders, null));
+  }
+
+  @Test
+  void springAiRunsTheToolsWithTheJsonArgumentsOfAModel() {
+    InMemoryOrderRepository repository = new InMemoryOrderRepository();
+    AtomicBoolean approved = new AtomicBoolean(false);
+    OrderAgent agent =
+        new OrderAgent(
+            new PlaceOrderUseCase(repository, () -> new OrderId("ORD-1")),
+            new CancelOrderUseCase(repository),
+            new GetOrderUseCase(repository),
+            new ListOrdersUseCase(repository),
+            (tool, summary) ->
+                new PredefinedConfirmationPort(approved.get(), "human-reviewer")
+                    .confirm(tool, summary));
+    Map<String, ToolCallback> tools =
+        Arrays.stream(ToolCallbacks.from(agent))
+            .collect(Collectors.toMap(tool -> tool.getToolDefinition().name(), tool -> tool));
+    assertEquals(Set.of("placeOrder", "cancelOrder", "getOrder", "listOrders"), tools.keySet());
+    String arguments = "{\"customer\": \"Ada\", \"sku\": \"SKU-1\", \"quantity\": 2}";
+
+    assertTrue(tools.get("placeOrder").call(arguments).contains("confirmation denied"));
+    assertEquals("\"orders[]\"", tools.get("listOrders").call("{}"));
+
+    approved.set(true);
+    assertEquals("\"placed order ORD-1\"", tools.get("placeOrder").call(arguments));
+    assertTrue(tools.get("getOrder").call("{\"orderId\": \"ORD-1\"}").contains("ORD-1"));
   }
 }

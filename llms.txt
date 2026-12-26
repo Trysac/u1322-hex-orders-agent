@@ -1,7 +1,7 @@
 # hex-orders-agent
 
 > Orders with DDD where a Spring AI agent acts only through application use cases (tools are inbound ports) and needs human confirmation Maven artifact `io.github.trysac:hex-orders-agent`, Java package
-> `io.github.trysac.hex_orders_agent`, MIT licensed, Java >= 21, standard library only.
+> `io.github.trysac.hex_orders_agent`, MIT licensed, Java >= 21, with Spring AI tools and no model client.
 
 ## Docs
 
